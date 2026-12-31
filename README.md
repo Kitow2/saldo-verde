@@ -78,15 +78,15 @@ O projeto não usa nenhum pacote do npm, então **não é preciso rodar `npm ins
 
 "Clonar" é só copiar a pasta do projeto do GitHub para o seu computador. Escolha **um** dos jeitos abaixo.
 
-> **Este projeto é privado.** Só consegue clonar quem entrar com a conta dona do projeto ou com uma conta convidada por ela.
+O projeto é público: qualquer pessoa pode clonar, e não é preciso ter conta no GitHub.
 
 ### Jeito 1: GitHub Desktop (mais fácil, sem digitar comandos)
 
 1. Baixe e instale o [GitHub Desktop](https://desktop.github.com/).
-2. Abra o programa e entre com a sua conta do GitHub.
+2. Abra o programa. Se ele pedir para entrar com uma conta, você pode pular essa etapa.
 3. Clique em **File** e depois em **Clone repository**.
-4. Escolha **saldo-verde** na lista.
-5. Em **Local path**, escolha onde a pasta vai ficar, por exemplo `C:\saldo-verde`.
+4. Abra a aba **URL** e cole `https://github.com/Kitow2/saldo-verde`.
+5. Em **Local path**, escolha onde a pasta vai ficar. Sugestão: `C:\saldo-verde`.
 6. Clique em **Clone** e espere terminar.
 
 ### Jeito 2: Git, com comandos
@@ -100,17 +100,17 @@ O projeto não usa nenhum pacote do npm, então **não é preciso rodar `npm ins
    git clone https://github.com/Kitow2/saldo-verde.git
    ```
 
-5. Se o GitHub pedir, entre com a sua conta na janela que aparecer.
-
 ### Depois de clonar: abrir pela primeira vez
 
-1. Entre na pasta `saldo-verde` e depois na pasta `sistema`.
-2. Dê dois cliques em **`criar-atalho`**. Ele cria o atalho **Saldo Verde**, com o ícone, na pasta do programa e na área de trabalho.
-3. Dê dois cliques no atalho **Saldo Verde**.
+Entre na pasta `saldo-verde` e dê dois cliques no atalho **Saldo Verde**.
 
 Se você não tiver o Node.js, o programa vai baixá-lo nesse momento. Isso acontece uma vez só e pode levar alguns minutos.
 
-Se preferir não criar o atalho, abra direto pelo arquivo `iniciar`, também na pasta `sistema`.
+**Quer o ícone na área de trabalho?** Entre na pasta `sistema` e dê dois cliques em **`criar-atalho`**. Use também se o atalho da pasta aparecer sem o ícone verde: o Windows só mostra o ícone sozinho quando o projeto está em `C:\saldo-verde`, e o `criar-atalho` acerta isso para qualquer pasta.
+
+Não copie o atalho da pasta para outro lugar, porque ele só funciona ali. Para a área de trabalho, use o `criar-atalho`.
+
+Se o atalho não abrir, use o arquivo `iniciar`, também na pasta `sistema`.
 
 ## Como usar no dia a dia
 
@@ -147,6 +147,7 @@ Feito com HTML, CSS e JavaScript puros e um servidor local em Node.js, sem etapa
 
 ```
 saldo-verde/
+├── Saldo Verde.lnk       atalho que abre o programa
 ├── imagens/               imagens deste README
 └── sistema/
     ├── iniciar.bat        abre o programa e baixa o Node.js, se faltar

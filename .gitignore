@@ -3,6 +3,4 @@ dados/
 *.csv
 # Baixado na primeira vez que o programa abre
 sistema/motor/
-# Atalho com o caminho deste computador
-*.lnk
 sistema/iniciador-antigo.bat
