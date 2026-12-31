@@ -1,13 +1,46 @@
 {
   "name": "@kitow2/saldo-verde",
   "version": "0.2.0",
-  "description": "Controle financeiro pessoal que roda só no seu computador.",
-  "repository": { "type": "git", "url": "git+https://github.com/Kitow2/saldo-verde.git" },
+  "description": "Controle financeiro pessoal grátis e offline para Windows: gastos, contas fixas, investimentos e salário líquido.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kitow2/saldo-verde.git"
+  },
   "homepage": "https://github.com/Kitow2/saldo-verde#readme",
-  "bin": { "saldo-verde": "instalador/comando.js" },
-  "files": ["instalador/comando.js", "sistema/servidor.js", "sistema/publico/"],
-  "scripts": { "start": "node sistema/servidor.js" },
-  "engines": { "node": ">=16" },
-  "os": ["win32"],
-  "publishConfig": { "registry": "https://npm.pkg.github.com" }
+  "bin": {
+    "saldo-verde": "instalador/comando.js"
+  },
+  "files": [
+    "instalador/comando.js",
+    "sistema/servidor.js",
+    "sistema/publico/"
+  ],
+  "scripts": {
+    "start": "node sistema/servidor.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "win32"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "keywords": [
+    "controle-financeiro",
+    "financas-pessoais",
+    "controle-de-gastos",
+    "planilha",
+    "salario",
+    "inss",
+    "irpf",
+    "personal-finance",
+    "expense-tracker",
+    "budget-tracker",
+    "finance-tracker",
+    "offline",
+    "windows",
+    "brasil"
+  ]
 }

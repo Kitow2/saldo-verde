@@ -1,12 +1,12 @@
 <p align="center"><img src="imagens/icone.png" width="110" alt="Ícone do Saldo Verde"></p>
 
-<h1 align="center">Saldo Verde</h1>
+<h1 align="center">Saldo Verde: controle financeiro pessoal grátis para Windows</h1>
 
-<p align="center">Controle financeiro pessoal que roda só no seu computador.<br>Sem cadastro, sem mensalidade e sem enviar seus dados para a internet.</p>
+<p align="center">Anote gastos e ganhos, acompanhe contas fixas e investimentos e calcule seu salário líquido.<br>Funciona sem internet, sem cadastro e sem mensalidade. Seus dados ficam só no seu computador.</p>
 
 <p align="center"><a href="https://github.com/Kitow2/saldo-verde/releases/latest"><b>Baixar o instalador para Windows</b></a></p>
 
-![Tela principal do Saldo Verde](imagens/painel.png)
+![Saldo Verde, programa de controle financeiro pessoal: saldo do mês, ganhos, gastos e gráfico do saldo dia a dia](imagens/painel.png)
 
 > Todos os valores que aparecem nas imagens são fictícios.
 
@@ -18,8 +18,10 @@
 - [Como instalar, passo a passo](#como-instalar-passo-a-passo)
 - [Como usar no dia a dia](#como-usar-no-dia-a-dia)
 - [Onde ficam seus dados](#onde-ficam-seus-dados)
+- [Perguntas frequentes](#perguntas-frequentes)
 - [Problemas comuns](#problemas-comuns)
 - [Para quem programa](#para-quem-programa)
+- [English](#english)
 
 ## Novidades da v0.2.0
 
@@ -60,13 +62,13 @@ Mostra os ganhos, os gastos e quanto sobrou no mês. O gráfico acompanha seu sa
 
 É onde você anota tudo: data, natureza (mercado, aluguel, salário...), tipo (ganho ou gasto), instituição e valor. Salva sozinha a cada mudança, aceita linhas copiadas do Excel e exporta um arquivo que abre no Excel.
 
-![Planilha](imagens/planilha.png)
+![Planilha de controle de gastos e ganhos, com data, natureza, instituição e valor](imagens/planilha.png)
 
 ### Salário
 
 Informe o salário bruto e veja o líquido, com INSS, imposto de renda e vale-transporte calculados pelas regras de 2026. Também dá para cadastrar plano de saúde, horas extras e outros ganhos ou descontos, fixos ou diferentes a cada mês.
 
-![Salário](imagens/salario.png)
+![Cálculo do salário líquido com descontos de INSS, imposto de renda e plano de saúde](imagens/salario.png)
 
 O cálculo é uma estimativa: não inclui férias, 13º nem rescisão e não substitui o holerite da empresa nem um contador.
 
@@ -74,7 +76,7 @@ O cálculo é uma estimativa: não inclui férias, 13º nem rescisão e não sub
 
 Cadastre as contas que se repetem e os parcelamentos. A tela principal avisa quando uma conta está perto de vencer.
 
-![Contas fixas](imagens/contas-fixas.png)
+![Contas fixas e parcelamentos, com lembrete de vencimento](imagens/contas-fixas.png)
 
 ### Perfis
 
@@ -84,7 +86,7 @@ No canto superior direito, troque de pessoa. Cada perfil tem os próprios lança
 
 Registra o dinheiro guardado e retirado e mostra quanto rendeu. O saldo da tela principal se ajusta junto.
 
-![Investimentos](imagens/investimentos.png)
+![Controle de investimentos, com valor guardado e rendimento](imagens/investimentos.png)
 
 ### Posso comprar?
 
@@ -191,6 +193,32 @@ Uma janela preta fica minimizada enquanto o programa está ligado. Fechar essa j
 
 Para levar seus dados a outro computador, feche o programa nos dois e copie o conteúdo da pasta `dados` para a pasta `dados` do computador novo.
 
+## Perguntas frequentes
+
+**O Saldo Verde é grátis?**
+Sim. Não tem mensalidade, propaganda nem versão paga.
+
+**Funciona sem internet?**
+Sim. Depois de instalado, o programa funciona offline.
+
+**Ele se conecta ao meu banco?**
+Não. Você anota os lançamentos na planilha ou cola linhas copiadas do Excel. O programa nunca pede senha de banco.
+
+**Serve no lugar de uma planilha de gastos no Excel?**
+Sim, para o controle do dia a dia. Ele tem uma planilha própria, faz as contas e os gráficos sozinho e exporta um arquivo que abre no Excel.
+
+**Calcula o salário líquido com INSS e imposto de renda?**
+Sim, para carteira assinada, aprendiz, estágio e aposentado, com as tabelas de 2026. É uma estimativa.
+
+**Ele faz a minha declaração do IRPF?**
+Não. Ele lembra você do período de declarar. A declaração é feita nos canais da Receita Federal.
+
+**Dá para usar com a família?**
+Sim. Crie um perfil para cada pessoa. Os perfis não têm senha.
+
+**Funciona no celular, no Mac ou no Linux?**
+O instalador é só para Windows 10 e 11.
+
 ## Problemas comuns
 
 | O que aconteceu | O que fazer |
@@ -263,3 +291,16 @@ Mude `version` no `package.json`, escreva `notas/vX.Y.Z.md` e envie para a `main
 As tabelas de INSS e imposto de renda ficam em `sistema/publico/holerite.js` e precisam ser atualizadas todo ano.
 
 O instalador inclui o Node.js, com a licença dele. A fonte Archivo é distribuída sob a licença que está em `sistema/publico/archivo-LICENSE.txt`.
+
+## English
+
+**Saldo Verde** is a free, offline personal finance and expense tracker for Windows 10 and 11, made for Brazil. The interface is in Portuguese.
+
+- Track income and expenses in a built-in spreadsheet, with monthly charts and running balance.
+- Manage recurring bills, installments and due date reminders.
+- Track savings and investments.
+- Estimate Brazilian take-home pay (INSS and income tax, 2026 tables).
+- Check whether a purchase fits your balance.
+- Keep separate profiles for each person.
+
+Your data stays on your computer: no account, no cloud, no bank connection. Built with plain HTML, CSS and JavaScript on Node.js, with zero npm dependencies. [Download the installer](https://github.com/Kitow2/saldo-verde/releases/latest).
