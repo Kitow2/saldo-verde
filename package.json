@@ -1,0 +1,13 @@
+{
+  "name": "@kitow2/saldo-verde",
+  "version": "0.2.0",
+  "description": "Controle financeiro pessoal que roda só no seu computador.",
+  "repository": { "type": "git", "url": "git+https://github.com/Kitow2/saldo-verde.git" },
+  "homepage": "https://github.com/Kitow2/saldo-verde#readme",
+  "bin": { "saldo-verde": "instalador/comando.js" },
+  "files": ["instalador/comando.js", "sistema/servidor.js", "sistema/publico/"],
+  "scripts": { "start": "node sistema/servidor.js" },
+  "engines": { "node": ">=16" },
+  "os": ["win32"],
+  "publishConfig": { "registry": "https://npm.pkg.github.com" }
+}

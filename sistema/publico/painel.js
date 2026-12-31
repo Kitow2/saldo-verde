@@ -1,9 +1,10 @@
-import { validos, todos, loja } from './loja.js';
+import { validos, todos, loja, porConfig } from './loja.js';
 import { ir } from './app.js';
-import { efeitos, saldoEm, faixaDuplicado, ligarDuplicado, carteira } from './contas.js';
+import { efeitos, saldoEm, faixaDuplicado, ligarDuplicado, carteira, lembretes, movimentoDoMes, AVISO_MOVIMENTO, declaracaoPendente } from './contas.js';
+import { linhaPagar, ligarPagar } from './fixas.js';
 import {
   hoje, mesDe, diaDe, diasNoMes, andarMes, nomeMes, mesAno, dataCurta, diaDaSemana, naDia,
-  reais, curto, esc, semAcento, completo, soma, ehSalario, MESES,
+  reais, curto, esc, semAcento, completo, soma, ehSalario, MESES, dataBR, nomeSaldo, saldoHtml, avisar,
 } from './util.js';
 
 const SETA_E = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -12,6 +13,15 @@ const GRADE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4
 
 const GRAFICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6.5 16v-4M12 16V8M17.5 16V4"/></svg>';
 const SACOLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4zM9 8V7a3 3 0 0 1 6 0v1"/></svg>';
+
+const CONTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6"/></svg>';
+const INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zM12 11v5.5M12 7.6v.1"/></svg>';
+const CARTEIRA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v11H4zM4 7.5l11-3.5v3.5M15.5 13h.1"/></svg>';
+const BALAO = '<svg class="balao" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15v11h-8L7 19.5V16H4.5zM8 9h8M8 12h5"/></svg>';
+
+// Mostrar no topo o mês escolhido ou o total de todos os meses. A escolha fica lembrada.
+let verTotal = false;
+try { verTotal = localStorage.getItem('ver-total') === '1'; } catch (_) { /* sem armazenamento */ }
 
 let filtro = 'tudo';
 let busca = '';
@@ -29,6 +39,9 @@ export function telaPainel(app, vista) {
   const movMes = movimentos.filter((l) => mesDe(l.data) === mes);
   const invMes = movMes.filter((l) => l.investimento).reduce((t, l) => t + (l.tipo === 'gasto' ? l.centavos : -l.centavos), 0);
   const temBase = base.length > 0 || movimentos.length > 0;
+  const avisos = lembretes([...loja.contas.values()], base);
+  const declarar = declaracaoPendente();
+  const movimento = movimentoDoMes(mes);
   const incompletas = todos().filter((l) => !completo(l)).length;
 
   const mesAnt = andarMes(mes, -1);
@@ -40,8 +53,21 @@ export function telaPainel(app, vista) {
     return `${reais(Math.abs(dif))} a ${dif > 0 ? 'mais' : 'menos'} que em ${nomeMes(mesAnt)}`;
   };
 
+  const ateHoje = base.filter((l) => l.data <= hoje());
+  const primeiro = ateHoje.reduce((m, l) => (!m || l.data < m ? l.data : m), '');
+  const guardado = carteira().valor;
+  const topo = verTotal ? {
+    saldo: saldoEm(hoje()), ganhos: soma(ateHoje, 'ganho'), gastos: soma(ateHoje, 'gasto'), titulo: 'Saldo total hoje', de: 'de todos os meses',
+    notaG: primeiro ? `desde ${dataBR(primeiro)}` : '', notaS: primeiro ? `desde ${dataBR(primeiro)}` : '',
+    nota: [loja.config.saldoInicial ? `inclui ${reais(loja.config.saldoInicial)} de saldo inicial` : '', guardado ? `fora ${reais(guardado)} em investimentos` : ''].filter(Boolean).join('<br>'),
+  } : {
+    saldo, ganhos, gastos, titulo: saldo < 0 ? 'Saldo do mês' : 'Sobrou no mês', de: 'do mês', notaG: comparar('ganho', ganhos), notaS: comparar('gasto', gastos),
+    nota: `${saldo < 0 ? 'você gastou mais do que ganhou' : ganhos > 0 ? `${Math.round((saldo / ganhos) * 100)}% do que você ganhou` : ''}${invMes > 0 ? `<br>${reais(invMes)} foram para investimentos` : ''}`,
+  };
+
   app.innerHTML = `
-  <header class="topo">
+  <header class="topo${topo.saldo < 0 ? ' topo-negativo' : ''}">
+    <div class="topo-titulo"><span></span><h1>Meu controle financeiro</h1><div class="perfil" id="perfil"></div></div>
     <div class="topo-linha">
       <nav class="mes" aria-label="Escolher mês">
         <button type="button" class="redondo" data-mes="-1" aria-label="Mês anterior">${SETA_E}</button>
@@ -49,18 +75,26 @@ export function telaPainel(app, vista) {
         <button type="button" class="redondo" data-mes="1" aria-label="Próximo mês">${SETA_D}</button>
         ${mes !== mesDe(hoje()) ? '<button type="button" class="hoje" data-mes="0">Mês atual</button>' : ''}
       </nav>
-      <h1>Meu controle financeiro</h1>
       <nav class="acoes" aria-label="Páginas">
+        <a class="botao-3" href="#/salario">${CARTEIRA}Salário</a>
+        <a class="botao-3" href="#/contas">${CONTA}Contas fixas</a>
         <a class="botao-3" href="#/investimentos">${GRAFICO}Investimentos</a>
         <a class="botao-3" href="#/comprar">${SACOLA}Posso comprar?</a>
         <a class="botao" href="#/planilha">${GRADE}Abrir planilha</a>
       </nav>
     </div>
 
+    ${avisos.length ? `<section class="lembretes" id="lembretes" aria-label="Contas perto do vencimento"><ul class="pagar">${avisos.slice(0, 3).map(linhaPagar).join('')}</ul>${avisos.length > 3 ? `<p><a href="#/contas">Ver mais ${avisos.length - 3} ${avisos.length === 4 ? 'conta' : 'contas'} perto de vencer</a></p>` : ''}</section>` : ''}
+
+    ${declarar ? `<section class="lembretes" aria-label="Declaração do imposto de renda"><div class="pg pg-perto"><span class="pg-nome"><b>Hora da declaração do imposto de renda ${declarar}</b><span>sobre o que você recebeu em ${declarar - 1}</span><span class="pg-desc">${hoje().slice(5) >= '05-15' ? 'O prazo costuma acabar no fim de maio. Não deixe para o último dia.' : 'O prazo costuma ir do meio de março ao fim de maio.'} Confira as datas no site da Receita, gov.br/receitafederal.</span></span><span></span><button type="button" class="pg-botao" id="declarei">Já declarei</button></div></section>` : ''}
+
+    <div class="ver" role="group" aria-label="Qual saldo mostrar">
+      <button type="button" data-ver="mes" aria-pressed="${!verTotal}">Saldo do mês</button><button type="button" data-ver="total" aria-pressed="${verTotal}">Saldo total</button>
+    </div>
     <dl class="balanca">
-      <div><dt>Ganhos do mês</dt><dd class="v-ganho">${reais(ganhos)}</dd><dd class="nota">${comparar('ganho', ganhos)}</dd></div>
-      <div class="meio"><dt>${saldo < 0 ? 'Faltou no mês' : 'Sobrou no mês'}</dt><dd>${reais(Math.abs(saldo))}</dd><dd class="nota">${saldo < 0 ? 'você gastou mais do que ganhou' : ganhos > 0 ? `${Math.round((saldo / ganhos) * 100)}% do que você ganhou` : ''}${invMes > 0 ? `<br>${reais(invMes)} foram para investimentos` : ''}</dd></div>
-      <div><dt>Gastos do mês</dt><dd>${reais(gastos)}</dd><dd class="nota">${comparar('gasto', gastos)}</dd></div>
+      <div><dt>Ganhos ${topo.de}</dt><dd class="v-ganho">${reais(topo.ganhos)}</dd><dd class="nota">${topo.notaG}</dd></div>
+      <div class="meio"><dt>${topo.titulo}</dt><dd>${reais(topo.saldo)}</dd><dd class="nota">${topo.nota}</dd></div>
+      <div><dt>Gastos ${topo.de}</dt><dd>${reais(topo.gastos)}</dd><dd class="nota">${topo.notaS}</dd></div>
     </dl>
 
     <section class="saldo" aria-labelledby="t-saldo">
@@ -72,6 +106,7 @@ export function telaPainel(app, vista) {
   <main class="corpo">
     <div id="duplicado">${faixaDuplicado()}</div>
     ${incompletas ? `<p class="faixa">${incompletas === 1 ? 'Uma linha da planilha está sem data ou valor e não entrou' : `${incompletas} linhas da planilha estão sem data ou valor e não entraram`} nas contas. <a href="#/planilha?mes=incompletas">Completar na planilha</a></p>` : ''}
+    ${movimento > AVISO_MOVIMENTO ? `<p class="receita">${INFO}<span>Em ${nomeMes(mes)}, você movimentou mais de R$ 5 mil. Os bancos informam à Receita Federal o total movimentado no mês, hoje a partir de R$ 2 mil por banco. Isso não gera imposto, mas, se não combinar com o que você declara, pode levar à malha fina. Declare seu imposto corretamente e guarde os comprovantes.</span></p>` : ''}
     ${base.length === 0 ? vazio() : `
     <div class="colunas">
       <section aria-labelledby="t-nat"><h2 id="t-nat">Gastos por natureza</h2>${porNatureza(doMes, gastos, mes)}</section>
@@ -88,13 +123,32 @@ export function telaPainel(app, vista) {
           <div class="segmentos" role="group" aria-label="Mostrar">
             ${[['tudo', 'Tudo'], ['ganho', 'Ganhos'], ['gasto', 'Gastos']].map(([k, n]) => `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${n}</button>`).join('')}
           </div>
-          <input type="search" id="busca" placeholder="Buscar natureza ou instituição" aria-label="Buscar lançamentos" value="${esc(busca)}">
+          <input type="search" id="busca" placeholder="Buscar nos lançamentos" aria-label="Buscar lançamentos" value="${esc(busca)}">
         </div></div>
       <div id="lista"></div>
     </section>`}
   </main>`;
 
   ligarDuplicado(document.getElementById('duplicado'), () => ir('#/'));
+  const declarei = document.getElementById('declarei');
+  if (declarei) {
+    declarei.onclick = () => {
+      const antes = loja.config.irpf;
+      porConfig({ irpf: [...antes, declarar] });
+      ir('#/');
+      avisar(`Declaração de ${declarar} marcada como feita.`, 'Desfazer', () => { porConfig({ irpf: antes }); if (document.body.dataset.tela === 'painel') ir('#/'); });
+    };
+  }
+  if (avisos.length) ligarPagar(document.getElementById('lembretes'), avisos, () => { if (document.body.dataset.tela === 'painel') ir('#/'); });
+  app.querySelectorAll('[data-ver]').forEach((b) => {
+    b.onclick = () => {
+      verTotal = b.dataset.ver === 'total';
+      try { localStorage.setItem('ver-total', verTotal ? '1' : '0'); } catch (_) { /* sem armazenamento */ }
+      ir('#/');
+      const mesmo = app.querySelector(`[data-ver="${b.dataset.ver}"]`);
+      if (mesmo) mesmo.focus({ preventScroll: true });
+    };
+  });
   const mudarMes = (n) => { vista.mes = n === 0 ? mesDe(hoje()) : andarMes(vista.mes, n); ir('#/'); };
   app.querySelectorAll('[data-mes]').forEach((b) => {
     b.onclick = () => {
@@ -117,6 +171,7 @@ export function telaPainel(app, vista) {
   const elLista = document.getElementById('lista');
   if (elLista) {
     const listar = () => { elLista.innerHTML = lista(doMes, mes); };
+    ligarDicas(app.querySelector('.corpo'), doMes);
     listar();
     app.querySelectorAll('[data-filtro]').forEach((b) => {
       b.onclick = () => {
@@ -138,7 +193,7 @@ function salario(mes, doMes) {
   if (caiu) return `<p>Salário lançado em ${dataCurta(caiu.data)}: <b>${reais(doMes.filter(ehSalario).reduce((t, l) => t + l.centavos, 0))}</b></p>`;
   const atual = mesDe(hoje());
   if (mes > atual) return `<p>Salário previsto a partir de ${dataCurta(naDia(mes, primeiro))}</p>`;
-  const link = `<a href="#/planilha?novo=salario">Lançar salário</a>`;
+  const link = `<a href="${loja.config.folha && loja.config.folha.bruto ? '#/salario' : '#/planilha?novo=salario'}">Lançar salário</a>`;
   if (mes < atual) return `<p>Nenhum salário lançado em ${nomeMes(mes)}. ${link}</p>`;
   const falta = primeiro - diaDe(hoje());
   if (falta > 0) return `<p>Salário previsto a partir de ${dataCurta(naDia(mes, primeiro))}, ${falta === 1 ? 'amanhã' : `daqui a ${falta} dias`}</p>`;
@@ -170,7 +225,7 @@ function porNatureza(doMes, total, mes) {
   const max = g[0].v;
   return `<ol class="barras">${g.map((x) => {
     const pct = (x.v / total) * 100;
-    return `<li><span class="b-nome">${esc(x.nome)}</span><span class="b-valor">${reais(x.v)}</span>
+    return `<li data-grupo="natureza" data-chave="${esc(semAcento(x.itens[0].natureza))}"><span class="b-nome">${esc(x.nome)}</span><span class="b-valor">${reais(x.v)}</span>
       <span class="b-trilho"><i style="width:${Math.max(0.6, (x.v / max) * 100)}%"></i></span>
       <span class="b-pct">${pct < 1 ? 'menos de 1' : Math.round(pct)}%</span></li>`;
   }).join('')}</ol>`;
@@ -183,7 +238,7 @@ function porInstituicao(doMes, mes) {
     .sort((a, b) => (b.e + b.s) - (a.e + a.s));
   const traco = '<span class="traco">–</span>';
   return `<table class="tabela"><thead><tr><th scope="col">Instituição</th><th scope="col">Entrou</th><th scope="col">Saiu</th></tr></thead>
-    <tbody>${g.map((x) => `<tr><th scope="row">${esc(x.nome)}</th><td class="t-ganho">${x.e ? reais(x.e) : traco}</td><td>${x.s ? reais(x.s) : traco}</td></tr>`).join('')}</tbody></table>`;
+    <tbody>${g.map((x) => `<tr data-grupo="instituicao" data-chave="${esc(semAcento(x.itens[0].instituicao))}"><th scope="row">${esc(x.nome)}</th><td class="t-ganho">${x.e ? reais(x.e) : traco}</td><td>${x.s ? reais(x.s) : traco}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function investido() {
@@ -195,7 +250,7 @@ function investido() {
 function lista(doMes, mes) {
   const q = semAcento(busca);
   const ls = doMes
-    .filter((l) => (filtro === 'tudo' || l.tipo === filtro) && (!q || semAcento(`${l.natureza} ${l.instituicao}`).includes(q)))
+    .filter((l) => (filtro === 'tudo' || l.tipo === filtro) && (!q || semAcento(`${l.natureza} ${l.instituicao} ${l.descricao}`).includes(q)))
     .sort((a, b) => b.data.localeCompare(a.data) || b.centavos - a.centavos);
   if (!ls.length) {
     return `<p class="nada">${doMes.length ? 'Nenhum lançamento com esse filtro.' : `Nenhum lançamento em ${nomeMes(mes)}. <a href="#/planilha">Adicionar na planilha</a>`}</p>`;
@@ -204,7 +259,7 @@ function lista(doMes, mes) {
   for (const l of ls) { if (!dias.has(l.data)) dias.set(l.data, []); dias.get(l.data).push(l); }
   return [...dias].map(([data, itens]) => `
     <div class="dia"><h3><b>${diaDe(data)}</b> ${diaDaSemana(data)}</h3>
-    <ul>${itens.map((l) => `<li><span class="l-nat">${esc(l.natureza || 'Sem natureza')}</span><span class="l-inst">${esc(l.instituicao || 'Sem instituição')}</span><span class="l-valor ${l.tipo === 'ganho' ? 't-ganho' : ''}">${l.tipo === 'ganho' ? '+' : '−'}\u00a0${reais(l.centavos)}</span></li>`).join('')}</ul></div>`).join('');
+    <ul>${itens.map((l) => `<li data-lanc="${esc(l.id)}"${l.descricao ? ' tabindex="0"' : ''}><span class="l-nat">${esc(l.natureza || 'Sem natureza')}${l.descricao ? `${BALAO}<span class="so-leitor">Descrição: ${esc(l.descricao)}</span>` : ''}</span><span class="l-inst">${esc(l.instituicao || 'Sem instituição')}</span><span class="l-valor ${l.tipo === 'ganho' ? 't-ganho' : ''}">${l.tipo === 'ganho' ? '+' : '−'}\u00a0${reais(l.centavos)}</span></li>`).join('')}</ul></div>`).join('');
 }
 
 /* ---------- gráficos ---------- */
@@ -218,6 +273,29 @@ function mostrarDica(html, x, y) {
   d.style.top = `${Math.max(8, Math.min(innerHeight - r.height - 8, y - r.height / 2))}px`;
 }
 const esconderDica = () => { dica().hidden = true; };
+function itensDica(itens, rotulo = (l) => l.natureza || 'Sem natureza') {
+  if (!itens.length) return '';
+  return `<ul>${itens.slice(0, 6).map((l) => `<li><span>${esc(rotulo(l))}${l.descricao ? `<small>${esc(l.descricao)}</small>` : ''}</span><b>${l.tipo === 'ganho' ? '+' : '−'}\u00a0${reais(l.centavos)}</b></li>`).join('')}</ul>${itens.length > 6 ? `<span class="d-titulo">e mais ${itens.length - 6}</span>` : ''}`;
+}
+/** Detalhes ao passar o mouse nos gastos por natureza, nas instituições e nos lançamentos. */
+function ligarDicas(corpo, doMes) {
+  const html = (el) => {
+    if (el.dataset.lanc) {
+      const l = doMes.find((x) => x.id === el.dataset.lanc);
+      return l && `<b class="d-forte">${esc(l.natureza || 'Sem natureza')}</b><p class="d-desc">${l.descricao ? esc(l.descricao) : '<span class="d-titulo">Sem descrição. Você pode escrever uma na planilha.</span>'}</p>`;
+    }
+    const porNat = el.dataset.grupo === 'natureza';
+    const itens = doMes.filter((l) => semAcento(l[el.dataset.grupo]) === el.dataset.chave && (!porNat || l.tipo === 'gasto')).sort((a, b) => b.data.localeCompare(a.data));
+    return `<b class="d-forte">${esc(itens[0][el.dataset.grupo] || (porNat ? 'Sem natureza' : 'Sem instituição'))}</b>${itensDica(itens, (l) => `${dataCurta(l.data)} ${porNat ? l.instituicao || 'Sem instituição' : l.natureza || 'Sem natureza'}`)}`;
+  };
+  const alvo = (e) => e.target.closest && e.target.closest('[data-lanc], [data-grupo]');
+  const mover = (e) => { const el = alvo(e); const h = el && html(el); if (h) mostrarDica(h, e.clientX, e.clientY); else if (!e.target.closest('.a-mes')) esconderDica(); };
+  corpo.addEventListener('pointermove', mover);
+  corpo.addEventListener('pointerdown', mover);
+  corpo.addEventListener('pointerleave', esconderDica);
+  corpo.addEventListener('focusin', (e) => { const el = alvo(e); if (el && el.matches(':focus-visible')) { const r = el.getBoundingClientRect(); mostrarDica(html(el), r.left + 200, r.bottom + 40); } });
+  corpo.addEventListener('focusout', (e) => { if (alvo(e)) esconderDica(); });
+}
 
 /** Marcas redondas para o eixo, sempre incluindo o zero. */
 export function escala(min, max) {
@@ -282,7 +360,7 @@ function graficoSaldo(el, mes, doMes, inicio, temDados) {
     foco.children[1].setAttribute('cy', y(saldos[d]));
     const itens = [...porDia[d]].sort((a, b) => b.centavos - a.centavos);
     mostrarDica(`<b class="d-valor">${reais(saldos[d])}</b><span class="d-titulo">Saldo no fim do dia ${dataCurta(naDia(mes, d))}</span>
-      ${itens.length ? `<ul>${itens.slice(0, 5).map((l) => `<li><span>${esc(l.natureza || 'Sem natureza')}</span><b>${l.tipo === 'ganho' ? '+' : '−'}\u00a0${reais(l.centavos)}</b></li>`).join('')}</ul>${itens.length > 5 ? `<span class="d-titulo">e mais ${itens.length - 5}</span>` : ''}` : ''}`, ev.clientX, ev.clientY);
+      ${itensDica(itens)}`, ev.clientX, ev.clientY);
   };
   const sair = () => { foco.setAttribute('visibility', 'hidden'); esconderDica(); };
   svg.onpointermove = mover;
@@ -322,7 +400,7 @@ function graficoAno(el, mes, base, escolher) {
   }).join('')}</svg>`;
   el.querySelectorAll('.a-mes').forEach((g) => {
     const d = ds[g.dataset.i];
-    const html = `<span class="d-titulo d-mes">${d.nome} de ${ano}</span><ul><li><span>Ganhos</span><b>${reais(d.g)}</b></li><li><span>Gastos</span><b>${reais(d.s)}</b></li><li><span>${d.g - d.s < 0 ? 'Faltou' : 'Sobrou'}</span><b>${reais(Math.abs(d.g - d.s))}</b></li></ul>`;
+    const html = `<span class="d-titulo d-mes">${d.nome} de ${ano}</span><ul><li><span>Ganhos</span><b>${reais(d.g)}</b></li><li><span>Gastos</span><b>${reais(d.s)}</b></li><li><span>${nomeSaldo(d.g - d.s)}</span>${saldoHtml(d.g - d.s)}</li></ul>`;
     g.onpointermove = (ev) => mostrarDica(html, ev.clientX, ev.clientY);
     g.onpointerleave = esconderDica;
     g.onfocus = () => { if (g.matches(':focus-visible')) { const r = g.getBoundingClientRect(); mostrarDica(html, r.right - 12, r.top + r.height / 2); } };

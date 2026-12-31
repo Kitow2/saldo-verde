@@ -22,7 +22,7 @@ export function telaCompra(app) {
         <select id="vezes">${Array.from({ length: 24 }, (_, i) => `<option value="${i + 1}">${i ? `Em ${i + 1} vezes` : 'À vista'}</option>`).join('')}</select></label>
       <label>Gastos até o próximo salário
         <span class="cifra"><i>R$</i><input id="previsto" inputmode="decimal" autocomplete="off" value="${numero(previstoInicial)}" aria-describedby="a-previsto"></span></label>
-      <p id="a-previsto" class="ajuda">${s.poucos ? `Estimei pelos gastos que você já lançou, mas ainda há poucos dias na planilha. Corrija com o que você espera gastar até ${dataCurta(s.salario)}.` : `Estimado pela média dos seus últimos meses até ${dataCurta(s.salario)}. Corrija se souber o valor certo.`}</p>
+      <p id="a-previsto" class="ajuda">${s.poucos ? `Estimei pelos gastos que você já lançou, mas ainda há poucos dias na planilha. Corrija com o que você espera gastar até ${dataCurta(s.salario)}.` : `Estimado pela média dos seus últimos meses até ${dataCurta(s.salario)}. Corrija se souber o valor certo.`}${s.fixas ? ` Já conta ${reais(s.fixas)} de contas fixas a pagar.` : ''}</p>
     </form>
     <div id="resultado" aria-live="polite"></div>
     <section class="regras" aria-labelledby="t-regras"><h2 id="t-regras">Como o risco é calculado</h2>

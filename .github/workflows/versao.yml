@@ -1,0 +1,83 @@
+name: Publicar versão
+# Monta o instalador, testa num Windows limpo e só então publica a versão e o pacote.
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['package.json', '.github/workflows/versao.yml', 'instalador/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MOTOR: 22.24.0
+
+jobs:
+  instalador:
+    runs-on: windows-2022
+    outputs:
+      versao: ${{ steps.v.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        shell: pwsh
+        run: '"versao=$((Get-Content package.json -Raw | ConvertFrom-Json).version)" >> $env:GITHUB_OUTPUT'
+      - name: Baixar o motor (Node.js oficial) e conferir a assinatura
+        shell: pwsh
+        run: |
+          $n = "node-v$env:MOTOR-win-x86"
+          $base = "https://nodejs.org/dist/v$env:MOTOR"
+          Invoke-WebRequest "$base/$n.zip" -OutFile motor.zip
+          $lista = (Invoke-WebRequest "$base/SHASUMS256.txt" -UseBasicParsing).Content
+          if ($lista -is [byte[]]) { $lista = [Text.Encoding]::UTF8.GetString($lista) }
+          $certo = (($lista -split "`n") | Where-Object { $_ -match "\s$n\.zip\s*$" }) -replace '\s.*', ''
+          if ((Get-FileHash motor.zip).Hash -ne $certo) { throw 'motor diferente do oficial' }
+          Expand-Archive motor.zip -DestinationPath tmp
+          New-Item motor -ItemType Directory | Out-Null
+          Copy-Item "tmp/$n/node.exe", "tmp/$n/LICENSE" motor
+          $a = Get-AuthenticodeSignature motor/node.exe
+          if ($a.Status -ne 'Valid') { throw "assinatura do motor: $($a.Status)" }
+      - name: Montar o instalador
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVersao=${{ steps.v.outputs.versao }}" instalador\saldo-verde.iss
+          if ($LASTEXITCODE) { throw 'o instalador não foi montado' }
+      - name: Testar o instalador
+        shell: powershell
+        run: .\instalador\testar.ps1 -Instalador (Get-ChildItem saida\*.exe).FullName
+      - name: Anotar o código de conferência
+        shell: pwsh
+        run: |
+          $e = Get-ChildItem saida/*.exe
+          "$((Get-FileHash $e).Hash.ToLower())  $($e.Name)" | Set-Content "saida/$($e.BaseName).sha256.txt"
+      - uses: actions/upload-artifact@v4
+        with: { name: instalador, path: saida/, if-no-files-found: error }
+
+  publicar:
+    needs: instalador
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: v${{ needs.instalador.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: instalador, path: saida }
+      - name: Publicar a versão
+        run: |
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V já existe"; exit 0; fi
+          gh release create "$V" saida/* --target "$GITHUB_SHA" --title "Saldo Verde $V" --notes-file "notas/$V.md"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, registry-url: 'https://npm.pkg.github.com' }
+      - name: Publicar o pacote
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          if npm view "@kitow2/saldo-verde@${V#v}" version >/dev/null 2>&1; then echo "pacote já existe"; exit 0; fi
+          npm publish --force

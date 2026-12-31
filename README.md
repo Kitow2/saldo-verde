@@ -4,12 +4,15 @@
 
 <p align="center">Controle financeiro pessoal que roda só no seu computador.<br>Sem cadastro, sem mensalidade e sem enviar seus dados para a internet.</p>
 
+<p align="center"><a href="https://github.com/Kitow2/saldo-verde/releases/latest"><b>Baixar o instalador para Windows</b></a></p>
+
 ![Tela principal do Saldo Verde](imagens/painel.png)
 
 > Todos os valores que aparecem nas imagens são fictícios.
 
 ## Índice
 
+- [Novidades da v0.2.0](#novidades-da-v020)
 - [O que ele faz](#o-que-ele-faz)
 - [O que você precisa ter (dependências)](#o-que-você-precisa-ter-dependências)
 - [Como instalar, passo a passo](#como-instalar-passo-a-passo)
@@ -17,6 +20,28 @@
 - [Onde ficam seus dados](#onde-ficam-seus-dados)
 - [Problemas comuns](#problemas-comuns)
 - [Para quem programa](#para-quem-programa)
+
+## Novidades da v0.2.0
+
+| Novidade | O que mudou |
+|---|---|
+| **Salário** | Do bruto ao líquido, com INSS, imposto de renda e vale-transporte calculados, além de outros ganhos e descontos |
+| **Imposto de renda** | Lembrete da declaração de março a maio e aviso quando o mês passa de R$ 5 mil |
+| **Contas fixas** | Contas mensais e parcelamentos, com lembrete antes de vencer e desconto por pagar antes |
+| **Perfis** | Cada pessoa com as próprias contas, no mesmo programa |
+| **Saldo total** | Botão para trocar entre o saldo do mês e a soma de todos os meses |
+| **Alerta vermelho** | A tela fica vermelha quando o saldo está negativo |
+| **Descrições** | Um detalhe em cada gasto, que aparece ao passar o mouse |
+| **Instalador** | Um arquivo só, com tudo incluído, para Windows 10 e 11 |
+
+A lista completa está na [página da versão v0.2.0](https://github.com/Kitow2/saldo-verde/releases/tag/v0.2.0).
+
+<details>
+<summary><b>Ver a imagem das atualizações</b></summary>
+
+<p align="center"><img src="imagens/atualizacoes-v0.2.png" width="360" alt="Atualizações da v0.2: salário, contas fixas, imposto de renda, perfis, saldo total, alerta vermelho e descrições"></p>
+
+</details>
 
 ## O que ele faz
 
@@ -36,6 +61,24 @@ Mostra os ganhos, os gastos e quanto sobrou no mês. O gráfico acompanha seu sa
 É onde você anota tudo: data, natureza (mercado, aluguel, salário...), tipo (ganho ou gasto), instituição e valor. Salva sozinha a cada mudança, aceita linhas copiadas do Excel e exporta um arquivo que abre no Excel.
 
 ![Planilha](imagens/planilha.png)
+
+### Salário
+
+Informe o salário bruto e veja o líquido, com INSS, imposto de renda e vale-transporte calculados pelas regras de 2026. Também dá para cadastrar plano de saúde, horas extras e outros ganhos ou descontos, fixos ou diferentes a cada mês.
+
+![Salário](imagens/salario.png)
+
+O cálculo é uma estimativa: não inclui férias, 13º nem rescisão e não substitui o holerite da empresa nem um contador.
+
+### Contas fixas
+
+Cadastre as contas que se repetem e os parcelamentos. A tela principal avisa quando uma conta está perto de vencer.
+
+![Contas fixas](imagens/contas-fixas.png)
+
+### Perfis
+
+No canto superior direito, troque de pessoa. Cada perfil tem os próprios lançamentos, contas e investimentos. Os perfis não têm senha.
 
 ### Investimentos
 
@@ -63,24 +106,38 @@ São regras gerais de organização financeira, para ajudar a pensar. Não subst
 
 ## O que você precisa ter (dependências)
 
-| Dependência | Para que serve | Precisa instalar? |
-|---|---|---|
-| **Windows 10 ou 11, 64 bits** | Sistema onde o programa abre com dois cliques | Não |
-| **Microsoft Edge ou Google Chrome** | Mostra a janela do programa | Não, o Edge já vem no Windows |
-| **[Node.js](https://nodejs.org/pt) 16 ou mais novo** | É o motor que faz o programa funcionar | Não. Se você não tiver, o programa baixa a versão 22.24.0 (cerca de 34 MB) na primeira vez, só para a pasta dele |
-| **[Git](https://git-scm.com/downloads/win) ou [GitHub Desktop](https://desktop.github.com/)** | Copia o projeto do GitHub para o seu computador | Sim, um dos dois |
+**Pelo instalador, nada além do Windows 10 ou 11.** O resto já vem dentro dele.
 
-A internet só é necessária para copiar o projeto e, se for o caso, baixar o Node.js. Depois disso, funciona sem internet.
+| Dependência | Para que serve | Pelo instalador | Clonando o projeto |
+|---|---|---|---|
+| **Windows 10 ou 11** | Sistema onde o programa abre | 32 bits, 64 bits ou ARM | 64 bits |
+| **Microsoft Edge ou Google Chrome** | Mostra a janela do programa | O Edge já vem no Windows | O Edge já vem no Windows |
+| **[Node.js](https://nodejs.org/pt) 16 ou mais novo** | É o motor que faz o programa funcionar | Já incluído (versão 22.24.0) | Se faltar, é baixado na primeira vez (cerca de 34 MB) |
+| **[Git](https://git-scm.com/downloads/win) ou [GitHub Desktop](https://desktop.github.com/)** | Copia o projeto do GitHub | Não precisa | Instale um dos dois |
+
+Depois de instalado, funciona sem internet.
 
 O projeto não usa nenhum pacote do npm, então **não é preciso rodar `npm install`**. A fonte [Archivo](https://fontsource.org/fonts/archivo) já vem junto.
 
 ## Como instalar, passo a passo
 
-"Clonar" é só copiar a pasta do projeto do GitHub para o seu computador. Escolha **um** dos jeitos abaixo.
+### Jeito 1: instalador (recomendado)
 
-O projeto é público: qualquer pessoa pode clonar, e não é preciso ter conta no GitHub.
+1. Abra a [página da última versão](https://github.com/Kitow2/saldo-verde/releases/latest).
+2. Em **Assets**, baixe o arquivo que termina em **`.exe`**.
+3. Abra o arquivo e siga as telas. Não precisa de senha de administrador.
+4. Abra o **Saldo Verde** pelo menu Iniciar ou pela área de trabalho.
 
-### Jeito 1: GitHub Desktop (mais fácil, sem digitar comandos)
+O Windows pode mostrar **"O Windows protegeu o computador"**, porque o instalador não tem assinatura digital. Se você baixou desta página, clique em **Mais informações** e em **Executar assim mesmo**.
+
+Para atualizar no futuro, baixe o instalador novo e instale por cima. Seus dados continuam lá.
+
+<details>
+<summary><b>Outros jeitos: clonar o projeto</b></summary>
+
+"Clonar" é só copiar a pasta do projeto do GitHub para o seu computador. O projeto é público: não é preciso ter conta no GitHub.
+
+### Jeito 2: GitHub Desktop, sem digitar comandos
 
 1. Baixe e instale o [GitHub Desktop](https://desktop.github.com/).
 2. Abra o programa. Se ele pedir para entrar com uma conta, você pode pular essa etapa.
@@ -89,7 +146,7 @@ O projeto é público: qualquer pessoa pode clonar, e não é preciso ter conta 
 5. Em **Local path**, escolha onde a pasta vai ficar. Sugestão: `C:\saldo-verde`.
 6. Clique em **Clone** e espere terminar.
 
-### Jeito 2: Git, com comandos
+### Jeito 3: Git, com comandos
 
 1. Baixe e instale o [Git](https://git-scm.com/downloads/win). Pode aceitar todas as opções que já vêm marcadas.
 2. Abra no Explorador de Arquivos a pasta onde quer guardar o programa.
@@ -112,6 +169,8 @@ Se você não tiver o Node.js, o programa vai baixá-lo nesse momento. Isso acon
 
 Se o atalho não abrir, use o arquivo `iniciar`, também na pasta `sistema`.
 
+</details>
+
 ## Como usar no dia a dia
 
 1. Abra o **Saldo Verde** e clique em **Abrir planilha**.
@@ -123,22 +182,24 @@ Uma janela preta fica minimizada enquanto o programa está ligado. Fechar essa j
 
 ## Onde ficam seus dados
 
-- Tudo fica na pasta `dados`, criada ao lado da pasta `sistema` na primeira vez que o programa abre. **Não apague essa pasta.**
+- Tudo fica na pasta `dados`. Pelo instalador, abra **Saldo Verde - meus dados** no menu Iniciar. Se você clonou, ela fica ao lado da pasta `sistema`. **Não apague essa pasta.**
+- Desinstalar o programa não apaga seus dados.
 - Há cópias de segurança automáticas em `dados/backup`, uma por dia de uso, das últimas 60.
 - A pasta `dados` está na lista de arquivos ignorados (`.gitignore`), então **não é enviada ao GitHub**.
 - O programa só responde ao próprio computador: ninguém acessa pela internet nem pela rede.
 - Não há senha. Quem usar o seu computador consegue abrir.
 
-Para levar seus dados a outro computador, copie a pasta `dados` para o mesmo lugar no computador novo.
+Para levar seus dados a outro computador, feche o programa nos dois e copie o conteúdo da pasta `dados` para a pasta `dados` do computador novo.
 
 ## Problemas comuns
 
 | O que aconteceu | O que fazer |
 |---|---|
-| O Windows mostrou um aviso ao abrir | O arquivo não tem assinatura digital. Se você clonou deste projeto, clique em **Mais informações** e em **Executar assim mesmo** |
+| O Windows mostrou um aviso ao abrir | O arquivo não tem assinatura digital. Se você baixou deste projeto, clique em **Mais informações** e em **Executar assim mesmo** |
 | Aparece "O programa foi desligado" | Abra o Saldo Verde de novo. O que você tinha digitado é salvo em seguida |
 | "Não consegui baixar o motor" | Confira a internet e tente de novo, ou instale o [Node.js](https://nodejs.org/pt) você mesmo |
-| O atalho parou de funcionar ou perdeu o ícone | A pasta mudou de lugar. Abra `criar-atalho`, na pasta `sistema` |
+| "O programa foi atualizado" | Feche a janela preta minimizada, feche o Saldo Verde e abra de novo |
+| O atalho parou de funcionar ou perdeu o ícone | A pasta clonada mudou de lugar. Abra `criar-atalho`, na pasta `sistema` |
 | O saldo está maior do que deveria | Veja se o salário não foi colocado também no Saldo inicial |
 
 ## Para quem programa
@@ -149,6 +210,9 @@ Feito com HTML, CSS e JavaScript puros e um servidor local em Node.js, sem etapa
 saldo-verde/
 ├── Saldo Verde.lnk       atalho que abre o programa
 ├── imagens/               imagens deste README
+├── instalador/            instalador do Windows, teste dele e comando do pacote
+├── notas/                 texto de cada versão
+├── package.json           versão e pacote do GitHub Packages
 └── sistema/
     ├── iniciar.bat        abre o programa e baixa o Node.js, se faltar
     ├── criar-atalho.bat   cria o atalho com ícone
@@ -163,6 +227,10 @@ saldo-verde/
         ├── painel.js         tela principal e gráficos
         ├── planilha.js
         ├── investimentos.js
+        ├── fixas.js          contas fixas e parcelamentos
+        ├── salario.js        tela do salário
+        ├── holerite.js       tabelas e cálculo de INSS, IR e vale-transporte
+        ├── perfil.js         troca de pessoa
         ├── compra.js         tela "Posso comprar?"
         ├── util.js           datas, valores e mensagens
         └── archivo.woff2     fonte
@@ -176,4 +244,22 @@ Também dá para rodar com `node sistema/servidor.js` e abrir `http://127.0.0.1:
 | `DADOS_DIR` | Muda a pasta dos dados |
 | `SEM_JANELA=1` | Não abre a janela nem desliga sozinho |
 
-A fonte Archivo é distribuída sob a licença que está em `sistema/publico/archivo-LICENSE.txt`.
+### Pacote (GitHub Packages)
+
+O pacote `@kitow2/saldo-verde` é outra forma de instalar, para quem já usa Node.js no Windows. O GitHub pede uma chave de acesso (token com `read:packages`) mesmo em pacotes públicos.
+
+```
+npm login --scope=@kitow2 --auth-type=legacy --registry=https://npm.pkg.github.com
+npm install -g @kitow2/saldo-verde
+saldo-verde
+```
+
+Por esse caminho, os dados ficam em `Saldo Verde\dados`, na sua pasta de usuário.
+
+### Lançar uma versão nova
+
+Mude `version` no `package.json`, escreva `notas/vX.Y.Z.md` e envie para a `main`. O GitHub monta o instalador, testa em um Windows limpo e publica a versão e o pacote.
+
+As tabelas de INSS e imposto de renda ficam em `sistema/publico/holerite.js` e precisam ser atualizadas todo ano.
+
+O instalador inclui o Node.js, com a licença dele. A fonte Archivo é distribuída sob a licença que está em `sistema/publico/archivo-LICENSE.txt`.

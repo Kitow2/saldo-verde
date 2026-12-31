@@ -6,3 +6,10 @@ sistema/motor/
 sistema/iniciador-antigo.bat
 # Anotação local do atalho
 sistema/.atalho
+
+# Gerados ao montar o instalador
+motor/
+motor.zip
+saida/
+tmp/
+node_modules/

@@ -1,13 +1,13 @@
 import { todos, por, tirar, porConfig, loja, sugestoes } from './loja.js';
 import { faixaDuplicado, ligarDuplicado } from './contas.js';
 import {
-  hoje, mesDe, nomeMes, mesAno, andarMes, reais, numero, lerValor, lerData, dataBR, esc, semAcento, novoId, completo, avisar, LIXO, topoPagina,
+  hoje, mesDe, nomeMes, mesAno, andarMes, reais, numero, lerValor, lerData, dataBR, esc, semAcento, novoId, completo, avisar, LIXO, topoPagina, nomeSaldo, saldoHtml,
 } from './util.js';
 
 const GANHOS = ['Salário', '13º salário', 'Férias', 'Freelance', 'Rendimentos', 'Reembolso', 'Venda', 'Presente recebido'];
 const GASTOS = ['Mercado', 'Aluguel', 'Restaurante', 'Delivery', 'Transporte', 'Combustível', 'Energia', 'Água', 'Internet', 'Celular', 'Saúde', 'Farmácia', 'Educação', 'Lazer', 'Jogos', 'Assinaturas', 'Roupas', 'Casa', 'Impostos', 'Fatura do cartão', 'Outros'];
 const BANCOS = ['Nubank', 'Itaú', 'Bradesco', 'Banco do Brasil', 'Caixa', 'Santander', 'Inter', 'C6 Bank', 'PicPay', 'Mercado Pago', 'Dinheiro'];
-const COLUNAS = ['data', 'natureza', 'tipo', 'instituicao', 'valor'];
+const COLUNAS = ['data', 'natureza', 'tipo', 'instituicao', 'valor', 'descricao'];
 
 const ehGanho = new Set(GANHOS.map(semAcento));
 
@@ -29,14 +29,14 @@ export function telaPlanilha(app, vista, opcoes) {
     <div id="duplicado"></div>
     <div class="grade">
       <table>
-        <colgroup><col class="k-data"><col class="k-nat"><col class="k-tipo"><col class="k-inst"><col class="k-valor"><col class="k-x"></colgroup>
+        <colgroup><col class="k-data"><col class="k-nat"><col class="k-tipo"><col class="k-inst"><col class="k-valor"><col class="k-desc"><col class="k-x"></colgroup>
         <thead><tr>
-          ${[['data', 'Data'], ['natureza', 'Natureza'], ['tipo', 'Tipo'], ['instituicao', 'Instituição'], ['centavos', 'Valor (R$)']].map(([c, n]) => `<th scope="col" data-col="${c}"><button type="button">${n}</button></th>`).join('')}
+          ${[['data', 'Data'], ['natureza', 'Natureza'], ['tipo', 'Tipo'], ['instituicao', 'Instituição'], ['centavos', 'Valor (R$)'], ['descricao', 'Descrição']].map(([c, n]) => `<th scope="col" data-col="${c}"><button type="button">${n}</button></th>`).join('')}
           <th scope="col"><span class="so-leitor">Apagar</span></th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="ajuda p-dica">Enter vai para a próxima célula. Na data, basta digitar o dia. Você também pode copiar linhas do Excel e colar aqui, nesta ordem: data, natureza, tipo, instituição e valor.</p>
+    <p class="ajuda p-dica">Enter vai para a próxima célula. Na data, basta digitar o dia. Você também pode copiar linhas do Excel e colar aqui, nesta ordem: data, natureza, tipo, instituição, valor e descrição.</p>
   </main>
   <footer class="p-soma" id="soma"></footer>
   <datalist id="d-natureza"></datalist><datalist id="d-instituicao"></datalist>`;
@@ -65,7 +65,7 @@ export function telaPlanilha(app, vista, opcoes) {
     const ls = visiveis().filter(completo);
     const t = (k) => ls.reduce((s, l) => s + (l.tipo === k ? l.centavos : 0), 0);
     const g = t('ganho'); const s = t('gasto');
-    document.getElementById('soma').innerHTML = `<div><span>${ls.length} ${ls.length === 1 ? 'lançamento' : 'lançamentos'}</span><span>Ganhos <b>${reais(g)}</b></span><span>Gastos <b>${reais(s)}</b></span><span>${g - s < 0 ? 'Faltou' : 'Sobrou'} <b>${reais(Math.abs(g - s))}</b></span></div>`;
+    document.getElementById('soma').innerHTML = `<div><span>${ls.length} ${ls.length === 1 ? 'lançamento' : 'lançamentos'}</span><span>Ganhos <b>${reais(g)}</b></span><span>Gastos <b>${reais(s)}</b></span><span>${nomeSaldo(g - s)} ${saldoHtml(g - s)}</span></div>`;
   }
 
   function conferir() {
@@ -87,6 +87,7 @@ export function telaPlanilha(app, vista, opcoes) {
       <td><select data-c="tipo" aria-label="Tipo"><option value="gasto">Gasto</option><option value="ganho">Ganho</option></select></td>
       <td><input data-c="instituicao" list="d-instituicao" aria-label="Instituição" maxlength="120" autocomplete="off" value="${esc(l.instituicao)}"></td>
       <td><input data-c="valor" inputmode="decimal" aria-label="Valor em reais" autocomplete="off" value="${l.centavos ? numero(l.centavos) : ''}" placeholder="0,00"></td>
+      <td><input data-c="descricao" aria-label="Descrição" maxlength="300" autocomplete="off" value="${esc(l.descricao)}" title="${esc(l.descricao)}" placeholder="${nova ? 'Detalhes, se quiser' : ''}"></td>
       <td><button type="button" class="apagar" aria-label="Apagar linha" title="Apagar linha">${LIXO}</button></td>`;
     tr.querySelector('select').value = l.tipo;
     tr.registro = l;
@@ -106,7 +107,7 @@ export function telaPlanilha(app, vista, opcoes) {
     if (!eMes() || mesDe(hoje()) === mostra) return hoje();
     return `${mostra}-01`;
   }
-  const emBranco = () => ({ id: novoId(), data: dataPadrao(), tipo: 'gasto', natureza: '', instituicao: '', centavos: null });
+  const emBranco = () => ({ id: novoId(), data: dataPadrao(), tipo: 'gasto', natureza: '', instituicao: '', centavos: null, descricao: '' });
 
   function desenhar() {
     const { campo, sinal } = ordem;
@@ -141,6 +142,7 @@ export function telaPlanilha(app, vista, opcoes) {
       campo.value = d ? dataBR(d) : '';
     }
     else l[c] = campo.value;
+    if (c === 'descricao') campo.title = campo.value;
     if (c === 'tipo') tr.tipoEscolhido = true;
     if (c === 'natureza' && !tr.tipoEscolhido && tr.classList.contains('nova')) tr.autoTipo = true;
     if (c === 'natureza' && tr.autoTipo && !tr.tipoEscolhido) {
@@ -151,10 +153,11 @@ export function telaPlanilha(app, vista, opcoes) {
     }
     tr.registro = l;
     if (tr.classList.contains('nova')) {
-      if (!l.natureza && !l.instituicao && !l.centavos) { tr.dataset.tipo = l.tipo; return; }
+      if (!l.natureza && !l.instituicao && !l.centavos && !l.descricao) { tr.dataset.tipo = l.tipo; return; }
       tr.classList.remove('nova');
       tr.dataset.id = l.id;
       tr.querySelector('[data-c=natureza]').placeholder = '';
+      tr.querySelector('[data-c=descricao]').placeholder = '';
       if (l.data) ultimaData = l.data;
       corpo.append(linha(emBranco(), true));
     }
@@ -190,7 +193,7 @@ export function telaPlanilha(app, vista, opcoes) {
     const i = COLUNAS.indexOf(c) + (e.shiftKey ? -1 : 1);
     let alvo;
     if (i >= COLUNAS.length) alvo = tr.nextElementSibling && tr.nextElementSibling.querySelector('[data-c=data]');
-    else if (i < 0) alvo = tr.previousElementSibling && tr.previousElementSibling.querySelector('[data-c=valor]');
+    else if (i < 0) alvo = tr.previousElementSibling && tr.previousElementSibling.querySelector('[data-c=descricao]');
     else alvo = tr.querySelector(`[data-c=${COLUNAS[i]}]`);
     if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
   });
@@ -220,11 +223,11 @@ export function telaPlanilha(app, vista, opcoes) {
       const data = lerData(cel[0]);
       if (!data && /data/i.test(cel[0])) continue; // cabeçalho
       const comTipo = /^(ganho|gasto|receita|despesa|entrada|sa[ií]da)s?$/i.test(cel[2] || '');
-      const [natureza = '', instituicao = '', valor = ''] = comTipo ? [cel[1], cel[3], cel[4]] : [cel[1], cel[2], cel[3]];
+      const [natureza = '', instituicao = '', valor = '', descricao = ''] = comTipo ? [cel[1], cel[3], cel[4], cel[5]] : [cel[1], cel[2], cel[3], cel[4]];
       const v = lerValor(valor);
       if (!data || !v) { ruins++; if (!natureza && !v) continue; }
       const tipo = comTipo ? (/^(ganho|receita|entrada)/i.test(cel[2]) ? 'ganho' : 'gasto') : v < 0 ? 'gasto' : ehGanho.has(semAcento(natureza)) ? 'ganho' : 'gasto';
-      novos.push({ id: novoId(), data, tipo, natureza: natureza.slice(0, 120), instituicao: instituicao.slice(0, 120), centavos: v ? Math.abs(v) : null });
+      novos.push({ id: novoId(), data, tipo, natureza: natureza.slice(0, 120), instituicao: instituicao.slice(0, 120), centavos: v ? Math.abs(v) : null, descricao: descricao.slice(0, 300) });
     }
     if (!novos.length) { avisar('Não encontrei lançamentos no que foi colado. Use as colunas data, natureza, tipo, instituição e valor.'); return; }
     novos.forEach(por);
@@ -249,9 +252,10 @@ export function telaPlanilha(app, vista, opcoes) {
   ini.onchange = () => {
     const v = ini.value.trim() ? lerValor(ini.value) : 0;
     if (v === null) { avisar('Não entendi esse valor. Digite só números, como 1.250,90.'); ini.value = numero(loja.config.saldoInicial); return; }
-    porConfig({ saldoInicial: v });
-    ini.value = v ? numero(v) : '';
-    conferir();
+    const antes = loja.config.saldoInicial;
+    const mostrar = (c) => { porConfig({ saldoInicial: c }); if (ini.isConnected) { ini.value = c ? numero(c) : ''; conferir(); } };
+    mostrar(v);
+    if (v !== antes) avisar(`Saldo inicial mudou de ${reais(antes)} para ${reais(v)}. Isso muda o saldo total.`, 'Desfazer', () => mostrar(antes));
   };
 
   document.getElementById('exportar').onclick = () => {
@@ -259,9 +263,9 @@ export function telaPlanilha(app, vista, opcoes) {
     if (!ls.length) { avisar('Não há lançamentos para exportar neste período.'); return; }
     // Texto que começa com = + - @ viraria fórmula no Excel.
     const q = (s) => `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
-    const csv = ['Data;Natureza;Tipo;Instituição;Valor', ...ls.map((l) => [
+    const csv = ['Data;Natureza;Tipo;Instituição;Valor;Descrição', ...ls.map((l) => [
       l.data.split('-').reverse().join('/'), q(l.natureza), l.tipo === 'ganho' ? 'Ganho' : 'Gasto', q(l.instituicao),
-      l.centavos ? (l.centavos / 100).toFixed(2).replace('.', ',') : ''].join(';'))].join('\r\n');
+      l.centavos ? (l.centavos / 100).toFixed(2).replace('.', ',') : '', q(l.descricao)].join(';'))].join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `controle-financeiro-${mostra}.csv`;

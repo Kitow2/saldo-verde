@@ -18,8 +18,11 @@ export const naDia = (mes, d) => `${mes}-${p2(d)}`;
 
 const fmt = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtCurto = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-/** Centavos para "R$ 1.234,56", com sinal de menos de verdade. */
-export const reais = (c) => `${c < 0 ? '−' : ''}R$\u00a0${fmt.format(Math.abs(c) / 100)}`;
+/** Centavos para "R$ 1.234,56". Negativo fica "R$-1.234,56". */
+export const reais = (c) => `R$${c < 0 ? '-' : '\u00a0'}${fmt.format(Math.abs(c) / 100)}`;
+/** Resultado de um período: "Sobrou" ou, se negativo, "Saldo" com o valor em vermelho. */
+export const nomeSaldo = (c) => (c < 0 ? 'Saldo' : 'Sobrou');
+export const saldoHtml = (c) => `<b${c < 0 ? ' class="negativo"' : ''}>${reais(c)}</b>`;
 export const numero = (c) => fmt.format(c / 100);
 export const curto = (c) => {
   const v = Math.abs(c) / 100;
@@ -77,7 +80,7 @@ export const LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h1
 export const VOLTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 export const topoPagina = (titulo) => `
   <header class="p-topo"><div class="p-topo-linha">
-    <a class="voltar" href="#/">${VOLTAR}Voltar ao painel</a><h1>${titulo}</h1><span id="estado" class="estado" role="status"></span>
+    <a class="voltar" href="#/">${VOLTAR}Voltar ao painel</a><h1>${titulo}</h1><div class="p-direita"><span id="estado" class="estado" role="status"></span><div class="perfil" id="perfil"></div></div>
   </div></header>`;
 export const ehSalario = (l) => l.tipo === 'ganho' && semAcento(l.natureza).startsWith('salario');
 
@@ -99,5 +102,17 @@ export function avisar(texto, acao, fazer) {
   }
   el.classList.add('visivel');
   tempo = setTimeout(() => el.classList.remove('visivel'), acao ? 9000 : 4000);
+}
+export const emDias = (a, b) => Math.round((Date.parse(`${b}T00:00Z`) - Date.parse(`${a}T00:00Z`)) / 864e5);
+export const somarDias = (data, n) => new Date(Date.parse(`${data}T00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** Vencimento digitado sem ano ou só com o dia: vale a próxima vez que esse dia chega. */
+export function lerVencimento(t) {
+  const s = String(t).trim();
+  const h = hoje();
+  const d = lerData(s, mesDe(h));
+  if (!d || d >= h) return d;
+  if (/^\d{1,2}$/.test(s)) { const m = andarMes(mesDe(h), 1); return naDia(m, Math.min(Number(s), diasNoMes(m))); }
+  if (/^\d{1,2}[/.-]\d{1,2}$/.test(s) || /^\d{4}$/.test(s)) return `${Number(d.slice(0, 4)) + 1}${d.slice(4)}`;
+  return d;
 }
 export function validarCampo(el, ok) { if (ok) el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid', 'true'); }
