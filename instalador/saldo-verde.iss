@@ -33,6 +33,7 @@ Name: "ptbr"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 Name: "desktopicon"; Description: "Criar atalho na área de trabalho"
 
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\sistema\servidor.js"; DestDir: "{app}\sistema"; Flags: ignoreversion
 Source: "..\sistema\saldo-verde.ico"; DestDir: "{app}\sistema"; Flags: ignoreversion
 Source: "..\sistema\publico\*"; DestDir: "{app}\sistema\publico"; Flags: ignoreversion

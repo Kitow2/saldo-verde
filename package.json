@@ -2,6 +2,7 @@
   "name": "@kitow2/saldo-verde",
   "version": "0.2.0",
   "description": "Controle financeiro pessoal grátis e offline para Windows: gastos, contas fixas, investimentos e salário líquido.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Kitow2/saldo-verde.git"

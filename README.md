@@ -21,6 +21,7 @@
 - [Perguntas frequentes](#perguntas-frequentes)
 - [Problemas comuns](#problemas-comuns)
 - [Para quem programa](#para-quem-programa)
+- [Licença](#licença)
 - [English](#english)
 
 ## Novidades da v0.2.0
@@ -240,6 +241,7 @@ saldo-verde/
 ├── imagens/               imagens deste README
 ├── instalador/            instalador do Windows, teste dele e comando do pacote
 ├── notas/                 texto de cada versão
+├── LICENSE                licença MIT
 ├── package.json           versão e pacote do GitHub Packages
 └── sistema/
     ├── iniciar.bat        abre o programa e baixa o Node.js, se faltar
@@ -290,11 +292,15 @@ Mude `version` no `package.json`, escreva `notas/vX.Y.Z.md` e envie para a `main
 
 As tabelas de INSS e imposto de renda ficam em `sistema/publico/holerite.js` e precisam ser atualizadas todo ano.
 
-O instalador inclui o Node.js, com a licença dele. A fonte Archivo é distribuída sob a licença que está em `sistema/publico/archivo-LICENSE.txt`.
+## Licença
+
+O Saldo Verde tem código aberto, sob a [licença MIT](LICENSE). Você pode usar, modificar e redistribuir, inclusive em projetos comerciais, desde que mantenha o aviso de autoria e a licença. O programa é oferecido sem garantia.
+
+Partes de terceiros seguem as próprias licenças: a fonte Archivo (`sistema/publico/archivo-LICENSE.txt`) e o Node.js, incluído no instalador (`node-LICENSE.txt`, na pasta `sistema\motor`).
 
 ## English
 
-**Saldo Verde** is a free, offline personal finance and expense tracker for Windows 10 and 11, made for Brazil. The interface is in Portuguese.
+**Saldo Verde** is a free, open source, offline personal finance and expense tracker for Windows 10 and 11, made for Brazil. The interface is in Portuguese.
 
 - Track income and expenses in a built-in spreadsheet, with monthly charts and running balance.
 - Manage recurring bills, installments and due date reminders.
