@@ -5,6 +5,11 @@ cd /d "%~dp0"
 rem Guarda o iniciador antigo, que ficava fora desta pasta.
 if exist "..\Abrir Meu Controle Financeiro.bat" move /y "..\Abrir Meu Controle Financeiro.bat" "iniciador-antigo.bat" >nul 2>nul
 
+rem Na primeira vez, ou se a pasta mudou de lugar, acerta o icone e o caminho do atalho.
+set "SV_ANTES="
+if exist ".atalho" set /p SV_ANTES=<".atalho"
+if /i not "%SV_ANTES%"=="%~dp0" call "%~dp0criar-atalho.bat" auto
+
 set "MOTOR=%~dp0motor\node.exe"
 if exist "%MOTOR%" goto abrir
 

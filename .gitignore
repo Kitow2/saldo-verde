@@ -4,3 +4,5 @@ dados/
 # Baixado na primeira vez que o programa abre
 sistema/motor/
 sistema/iniciador-antigo.bat
+# Anotação local do atalho
+sistema/.atalho

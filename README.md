@@ -106,9 +106,9 @@ Entre na pasta `saldo-verde` e dê dois cliques no atalho **Saldo Verde**.
 
 Se você não tiver o Node.js, o programa vai baixá-lo nesse momento. Isso acontece uma vez só e pode levar alguns minutos.
 
-**Quer o ícone na área de trabalho?** Entre na pasta `sistema` e dê dois cliques em **`criar-atalho`**. Use também se o atalho da pasta aparecer sem o ícone verde: o Windows só mostra o ícone sozinho quando o projeto está em `C:\saldo-verde`, e o `criar-atalho` acerta isso para qualquer pasta.
+**O atalho está sem o ícone verde?** É normal logo depois de clonar. O programa acerta o ícone sozinho na primeira vez que você abre. Se ele não mudar na hora, aperte F5 na pasta.
 
-Não copie o atalho da pasta para outro lugar, porque ele só funciona ali. Para a área de trabalho, use o `criar-atalho`.
+**Quer o ícone na área de trabalho?** Entre na pasta `sistema` e dê dois cliques em **`criar-atalho`**.
 
 Se o atalho não abrir, use o arquivo `iniciar`, também na pasta `sistema`.
 
@@ -138,7 +138,7 @@ Para levar seus dados a outro computador, copie a pasta `dados` para o mesmo lug
 | O Windows mostrou um aviso ao abrir | O arquivo não tem assinatura digital. Se você clonou deste projeto, clique em **Mais informações** e em **Executar assim mesmo** |
 | Aparece "O programa foi desligado" | Abra o Saldo Verde de novo. O que você tinha digitado é salvo em seguida |
 | "Não consegui baixar o motor" | Confira a internet e tente de novo, ou instale o [Node.js](https://nodejs.org/pt) você mesmo |
-| O atalho parou de funcionar | A pasta mudou de lugar. Abra `criar-atalho` de novo |
+| O atalho parou de funcionar ou perdeu o ícone | A pasta mudou de lugar. Abra `criar-atalho`, na pasta `sistema` |
 | O saldo está maior do que deveria | Veja se o salário não foi colocado também no Saldo inicial |
 
 ## Para quem programa
